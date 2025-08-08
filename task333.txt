@@ -1,0 +1,54 @@
+# Task 3: Customer Churn Prediction (Bank Customers)
+# DevelopersHub Corporation Internship | Deadline: 14 August 2025
+
+# 1. Import Libraries
+import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import LabelEncoder
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+# 2. Load Dataset
+df = pd.read_csv("Churn_Modelling.csv")  # Ensure this file is in your directory
+
+# 3. Explore Dataset
+print(df.shape)
+print(df.columns)
+print(df.head())
+
+# 4. Drop Unnecessary Columns
+df.drop(['RowNumber', 'CustomerId', 'Surname'], axis=1, inplace=True)
+
+# 5. Encode Categorical Features
+label1 = LabelEncoder()
+df['Gender'] = label1.fit_transform(df['Gender'])  # Male=1, Female=0
+
+df = pd.get_dummies(df, columns=['Geography'], drop_first=True)  # One-hot encode geography
+
+# 6. Define Features and Target
+X = df.drop('Exited', axis=1)
+y = df['Exited']
+
+# 7. Train-Test Split
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# 8. Train Model
+model = RandomForestClassifier(random_state=42)
+model.fit(X_train, y_train)
+
+# 9. Predictions and Evaluation
+y_pred = model.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
+print("Classification Report:\n", classification_report(y_test, y_pred))
+
+# 10. Feature Importance
+importances = pd.Series(model.feature_importances_, index=X.columns)
+importances.sort_values(ascending=False).plot(kind='bar', figsize=(10,5))
+plt.title('Feature Importance')
+plt.tight_layout()
+plt.show()
